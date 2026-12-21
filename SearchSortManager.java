@@ -1,10 +1,4 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
-
 /**
- *
  * @author NUR DHIYA QISTINA 
  * Matric no: S79922
  */
@@ -152,6 +146,6 @@ public Book binarySearchByIsbn(List<Book> sortedBooks, String targetIsbn){
 }
 
     List<Book> copyList(List<Book> list) {
-        throw new UnsupportedOperationException("Not supported yet."); // Generated from nbfs://nbhost/SystemFileSystem/Templates/Classes/Code/GeneratedMethodBody
+        throw new UnsupportedOperationException("Not supported yet."); 
     }
 }
