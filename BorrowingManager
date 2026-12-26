@@ -1,0 +1,106 @@
+import java.util.LinkedList;
+import java.util.Queue;
+
+public class BorrowingManager {
+    public static class BorrowRequest {
+        private final String userId;
+        private final String isbn;
+
+        public BorrowRequest(String userId, String isbn) {
+            this.userId = userId;
+            this.isbn = isbn;
+        }
+
+        public String getUserId() {
+            return userId;
+        }
+
+        public String getIsbn() {
+            return isbn;
+        }
+    }
+
+    private final Queue<BorrowRequest> requestQueue;
+    private final InventoryManager inventory;
+    private final RecommendationEngine recommender;
+
+    public BorrowingManager(InventoryManager inventory, RecommendationEngine recommender) {
+        this.requestQueue = new LinkedList<>();
+        this.inventory = inventory;
+        this.recommender = recommender;
+    }
+
+    public void enqueueRequest(String userId, String isbn) {
+        if (userId == null || userId.trim().isEmpty() || isbn == null || isbn.trim().isEmpty()) {
+            System.out.println("Invalid request: user ID and ISBN must not be empty.");
+            return;
+        }
+
+        String cleanUserId = userId.trim();
+        String cleanIsbn = isbn.trim();
+        requestQueue.offer(new BorrowRequest(cleanUserId, cleanIsbn));
+        System.out.println("Queued request -> User: " + cleanUserId + ", ISBN: " + cleanIsbn);
+    }
+
+    public void processNextRequest() {
+        if (requestQueue.isEmpty()) {
+            System.out.println("No pending borrowing requests in the queue.");
+            return;
+        }
+
+        BorrowRequest req = requestQueue.poll();
+        Book book = inventory.searchByIsbnBST(req.getIsbn());
+
+        if (book == null) {
+            System.out.println("Request failed: Book with ISBN " + req.getIsbn() + " not found.");
+            return;
+        }
+
+        if (!book.isAvailable()) {
+            System.out.println("Request deferred/failed: " + book.getTitle() + " is currently borrowed.");
+            return;
+        }
+
+        book.setAvailable(false);
+        recommender.recordBorrow(req.getUserId(), book);
+        System.out.println("Approved FIFO request: User " + req.getUserId() + " borrowed " + book.getTitle());
+    }
+
+    public void displayPendingRequests() {
+        if (requestQueue.isEmpty()) {
+            System.out.println("Pending queue is empty.");
+            return;
+        }
+
+        System.out.println("=== Pending Borrowing Requests (FIFO Order) ===");
+        int index = 1;
+        for (BorrowRequest req : requestQueue) {
+            System.out.println(index + ". User: " + req.getUserId() + " | ISBN: " + req.getIsbn());
+            index++;
+        }
+    }
+
+    public boolean returnBook(String isbn) {
+        if (isbn == null || isbn.trim().isEmpty()) {
+            System.out.println("Invalid return: ISBN must not be empty.");
+            return false;
+        }
+
+        String cleanIsbn = isbn.trim();
+        Book book = inventory.searchByIsbnBST(cleanIsbn);
+
+        if (book == null) {
+            System.out.println("Return failed: Book with ISBN " + cleanIsbn + " not found.");
+            return false;
+        }
+
+        if (book.isAvailable()) {
+            System.out.println("Return notice: " + book.getTitle() + " is already marked as Available.");
+            return false;
+        }
+
+        book.setAvailable(true);
+        System.out.println("Returned: " + book.getTitle() + " is now Available.");
+        return true;
+    }
+}
